@@ -6,16 +6,56 @@
 //
 
 import UIKit
+import PrebidMobile
+import VeonPrebidMobileGAMEventHandlers
+import GoogleMobileAds
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
+    private enum Constant {
+        
+        static let prebidServerUrl = "https://prebid.bangladsp.com/openrtb2/auction"
+    //    static let prebidServerUrl = "https://prebid.veonadx.com/openrtb2/auction"
+        
+    }
 
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+//        Prebid.shared.prebidServerAccountId = "uz.beeline.odp"
+        Prebid.shared.prebidServerAccountId = "com.banglalink.toffee"
+        Prebid.shared.logLevel = .debug
+        
+        // Initialize Prebid SDK
+        do {
+            try Prebid.initializeSDK(serverURL: Constant.prebidServerUrl,
+                                     gadMobileAdsVersion: string(for: MobileAds.shared.versionNumber)) { status, error in
+                
+                switch status {
+                case .succeeded:
+                    print("Prebid SDK successfully initialized")
+                    Prebid.shared.timeoutMillis = 3000
+                case .failed:
+                    if let error = error {
+                        print("An error occurred during Prebid SDK initialization: \(error.localizedDescription)")
+                    }
+                default:
+                    break
+                }
+            }
+        } catch {
+            print("Failed to start Prebid SDK: \(error.localizedDescription)")
+        }
+        MobileAds.shared.start()
+        
+        
+      //  AdMobUtils.initializeGAD()
+    //    GAMUtils.shared.initializeGAM()
+        
+        
         return true
     }
+
 
     // MARK: UISceneSession Lifecycle
 
